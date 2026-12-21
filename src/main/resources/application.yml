@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: ordertrail
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${OT_PG_URL:jdbc:postgresql://localhost:5442/ordertrail}
+    username: ${OT_PG_USER:ordertrail}
+    password: ${OT_PG_PASSWORD:ordertrail}
+    hikari:
+      maximum-pool-size: ${OT_PG_POOL_MAX:10}
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # schema is owned by src/main/resources/schema.sql; Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+      adjust-dates-to-context-time-zone: true
+    serialization:
+      write-dates-as-timestamps: false
+  kafka:
+    bootstrap-servers: ${OT_KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+ordertrail:
+  aws-region: ${OT_AWS_REGION:ap-south-1}
+  ddb-table: ${OT_DDB_TABLE:ordertrail-events}
+  ddb-endpoint: ${OT_DDB_ENDPOINT:}
+  ddb-parallelism: 16
+  stuck-after-hours: 48
+  at-risk-ratio: 0.8
+  scan-page-size: 500
+  report-dir: ${OT_REPORT_DIR:}
+  security:
+    jwt-secret: ${OT_JWT_SECRET:}
+    issuer-uri: ${OT_JWT_ISSUER_URI:}
+    audience: ${OT_JWT_AUDIENCE:ordertrail}
+  kafka:
+    enabled: ${OT_KAFKA_ENABLED:false}
+    topic: ${OT_KAFKA_TOPIC:tracking-events}
+
+logging:
+  pattern:
+    level: "%5p [rid=%X{rid:-}]"

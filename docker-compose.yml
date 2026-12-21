@@ -1,0 +1,37 @@
+# Local stand-ins: PostgreSQL for RDS, DynamoDB Local for DynamoDB, a single-node Kafka for carrier event streams.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ordertrail
+      POSTGRES_USER: ordertrail
+      POSTGRES_PASSWORD: ordertrail
+    ports: ["5442:5432"]
+    volumes: ["./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ordertrail -d ordertrail"]
+      interval: 2s
+      retries: 30
+
+  dynamodb:
+    image: amazon/dynamodb-local:2.5.4
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"]
+    ports: ["8042:8000"]
+
+  kafka:
+    image: apache/kafka:3.9.1
+    ports: ["9092:9092"]
+
+  api:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+      dynamodb: {condition: service_started}
+      kafka: {condition: service_started}
+    environment:
+      OT_PG_URL: jdbc:postgresql://db:5432/ordertrail
+      OT_DDB_ENDPOINT: http://dynamodb:8000
+      OT_KAFKA_ENABLED: "true"
+      OT_KAFKA_BOOTSTRAP: kafka:9092
+      OT_JWT_SECRET: ${OT_JWT_SECRET:?set OT_JWT_SECRET (32+ bytes) for local tokens}
+    ports: ["8080:8080"]

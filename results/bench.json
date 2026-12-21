@@ -1,0 +1,16 @@
+{
+  "orders" : 20000,
+  "events" : 86372,
+  "pages" : 40,
+  "scan_seconds_runs" : [ 4.595, 2.741, 2.847 ],
+  "scan_seconds_median" : 2.847,
+  "orders_per_second" : 7025,
+  "status_mismatches" : 0,
+  "confusion" : { },
+  "expected_alerts" : 3897,
+  "alerts_stored" : 3897,
+  "missed_alerts" : 0,
+  "false_alerts" : 0,
+  "java" : "21.0.13.1+2-1-24.04.1-Ubuntu",
+  "note" : "local docker: postgres:16-alpine + amazon/dynamodb-local; BatchGetItem of per-order SUMMARY items, 100 keys per call, calls on virtual threads capped by ordertrail.ddb-parallelism"
+}
